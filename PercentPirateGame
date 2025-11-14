@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Pirate's Percentage Plunder</title>
+    <!-- Load Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons --><script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* --- CSS Animations --- */
+        @keyframes spin {
+            0% { transform: rotateY(0deg); }
+            100% { transform: rotateY(360deg); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* --- Custom Styles --- */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #1f2937; /* Dark blue-gray */
+            background-image: url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%234b5563" fill-opacity="0.2"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zm0 15v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM12 34v-4H10v4H6v2h4v4h2v-4h4v-2h-4zm0-30V0H10v4H6v2h4v4h2V6h4V4h-4zm0 15v-4H10v4H6v2h4v4h2v-4h4v-2h-4zM36 49v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-15v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0 15v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM12 49v-4H10v4H6v2h4v4h2v-4h4v-2h-4zm0-15v-4H10v4H6v2h4v4h2v-4h4v-2h-4zm0 15v-4H10v4H6v2h4v4h2v-4h4v-2h-4z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E');
+        }
+        .card {
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.6), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+            background-color: #2c3e50; /* Darker card background */
+            border-radius: 1.5rem; 
+            border: 6px solid #f97316; /* Pirate Orange Border */
+        }
+        
+        /* Animated Doubloon Container (Replaces static image) */
+        .animated-doubloon-container {
+            height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(to bottom, #4b5563, #1f2937); /* Default dark sea */
+            border-bottom: 4px solid #f97316;
+            transition: background 1s ease-in-out; /* Smooth background transitions */
+        }
+        .animated-doubloon {
+            font-size: 8rem;
+            animation: spin 8s linear infinite; /* Continuous 3D spin */
+            display: inline-block;
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.7)); /* Golden glow */
+            transform-style: preserve-3d;
+        }
+
+        .low-health-pulse {
+            animation: pulse 1s infinite alternate; /* Health low warning */
+        }
+
+        .choice-button {
+            transition: all 0.1s ease;
+            background-color: #10b981; /* Emerald Green for action */
+        }
+        .choice-button:hover {
+            background-color: #059669; /* Darker green on hover */
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .choice-button:active {
+             transform: translateY(1px); /* Press effect */
+             box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .pirate-text {
+            color: #ecf0f1; /* Light text color */
+            text-shadow: 1px 1px 2px #000;
+        }
+        .pirate-header {
+            color: #f97316; /* Orange title */
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .stat-doubloon {
+            color: #f59e0b; /* Gold/Doubloon color */
+        }
+        .stat-health {
+            color: #ef4444; /* Health color */
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen flex items-center justify-center">
+
+    <div id="game-container" class="w-full max-w-2xl card relative">
+        
+        <!-- Animated Doubloon Graphic (Replaces Static Image) -->
+        <div id="scene-image" class="animated-doubloon-container" 
+             style="background: linear-gradient(to bottom, #4b5563, #1f2937);">
+            <!-- Using the Doubloon Emoji for the animation -->
+            <span class="animated-doubloon">
+                🪙
+            </span>
+        </div>
+
+        <div class="p-6 md:p-8">
+            
+            <!-- Header & Stats -->
+            <header class="text-center mb-6">
+                <h1 class="text-3xl md:text-4xl font-extrabold pirate-header flex items-center justify-center space-x-2 drop-shadow-lg">
+                    <i data-lucide="skull" class="w-8 h-8 md:w-10 md:h-10 text-red-500"></i>
+                    <span>The Pirate's Percentage Plunder</span>
+                </h1>
+                <p class="pirate-text mt-2 text-sm md:text-base font-bold">
+                    Doubloons: <span id="score" class="stat-doubloon text-xl font-extrabold">0</span> 
+                    | Health: <span id="energy" class="stat-health text-xl font-extrabold">3</span>
+                </p>
+                <div id="status-message" class="mt-3 text-sm font-medium h-4"></div>
+            </header>
+
+            <!-- Narrative Text Area -->
+            <div class="bg-gray-800 p-5 rounded-xl border-4 border-gray-700 mb-8 min-h-[120px] flex items-center shadow-inner animate-fade-in">
+                <p id="scene-text" class="text-lg md:text-xl font-serif pirate-text leading-relaxed italic">
+                    Ahoy! Loading your next tale...
+                </p>
+            </div>
+
+            <!-- Choice Buttons Area -->
+            <div id="choices-container" class="space-y-4">
+                <!-- Choices will be rendered here -->
+            </div>
+            
+            <!-- Restart Button -->
+            <button id="restart-button" onclick="loadScene('start')"
+                    class="hidden mt-8 w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-lg text-xl shadow-md focus:outline-none focus:ring-4 focus:ring-red-500 focus:ring-opacity-50 flex items-center justify-center space-x-2">
+                <i data-lucide="anchor" class="w-6 h-6"></i>
+                <span>Weigh Anchor! (Restart)</span>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Math Challenge Modal -->
+    <div id="math-modal-backdrop" class="math-modal fixed inset-0 hidden items-center justify-center p-4">
+        <div class="modal-content bg-gray-900 rounded-xl p-8 max-w-md text-center shadow-2xl border-4 border-yellow-500">
+            <h3 class="text-2xl font-bold text-yellow-500 mb-4">Solve the Pirate's Problem!</h3>
+            <p id="math-problem-text" class="text-lg text-gray-200 mb-6"></p>
+            
+            <div class="relative mb-6">
+                <i data-lucide="dollar-sign" class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                <input type="number" id="modal-user-answer" placeholder="Your Answer (to 2 decimal places)"
+                       class="w-full pl-12 pr-4 py-3 border-2 border-gray-600 rounded-lg text-lg text-center font-mono focus:outline-none bg-gray-700 text-yellow-400 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500"
+                       onkeydown="if(event.key === 'Enter') handleModalSubmission();">
+            </div>
+
+            <button id="modal-submit-button" onclick="handleModalSubmission()"
+                    class="w-full bg-yellow-600 hover:bg-yellow-700 text-gray-900 font-bold py-3 rounded-lg text-xl shadow-md focus:outline-none focus:ring-4 focus:ring-yellow-500 focus:ring-opacity-50 flex items-center justify-center space-x-2">
+                <i data-lucide="sparkles" class="w-6 h-6"></i>
+                <span>Submit Solution</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- GAME STATE & CONSTANTS ---
+        let currentSceneId = 'start';
+        let score = 0; // Doubloons
+        let energy = 3; // Health
+        let currentChoiceData = null; // Stores data of the choice being attempted
+
+        const scoreElement = document.getElementById('score');
+        const energyElement = document.getElementById('energy');
+        const sceneTextElement = document.getElementById('scene-text');
+        const choicesContainer = document.getElementById('choices-container');
+        const restartButton = document.getElementById('restart-button');
+        const statusMessage = document.getElementById('status-message');
+        const sceneImageElement = document.getElementById('scene-image'); // This is now the animated DIV
+
+        const modalBackdrop = document.getElementById('math-modal-backdrop');
+        const modalProblemText = document.getElementById('math-problem-text');
+        const modalUserAnswer = document.getElementById('modal-user-answer');
+        const modalSubmitButton = document.getElementById('modal-submit-button');
+
+        // --- MATH HELPERS (UNCHANGED) ---
+
+        /**
+         * Calculates percentage-based answers.
+         * @param {number} amount - The base amount (e.g., price).
+         * @param {number} rate - The percentage rate (e.g., 10 for 10%).
+         * @param {string} type - The calculation type: 'percent', 'discount', 'price', 'tax', 'tip', 'commission', 'final_disc_tax', 'final_disc_tip', 'final_price_only'.
+         * @returns {number} The calculated answer, rounded to 2 decimal places.
+         */
+        const calculatePercent = (amount, rate1, rate2 = 0, type) => {
+            const decimalRate1 = rate1 / 100;
+            const decimalRate2 = rate2 / 100;
+            let result;
+
+            switch (type) {
+                case 'percent': 
+                case 'discount': 
+                case 'tip': 
+                case 'tax': 
+                case 'commission': 
+                    result = amount * decimalRate1;
+                    break;
+                case 'price': 
+                    result = amount * (1 - decimalRate1);
+                    break;
+                case 'final_disc_tax': 
+                    result = amount * (1 - decimalRate1) * (1 + decimalRate2);
+                    break;
+                case 'final_disc_tip': 
+                    result = amount * (1 - decimalRate1 - decimalRate2);
+                    break;
+                case 'final_price_only': 
+                    result = amount * (1 + decimalRate1);
+                    break;
+                default:
+                    return 0;
+            }
+            return parseFloat(result.toFixed(2));
+        };
+        
+        // --- ADVENTURE SCENE DATA (UPDATED WITH BACKGROUNDS) ---
+        const adventureScenes = {
+            'start': {
+                background: 'linear-gradient(to bottom, #3498db, #2980b9)', // Blue Sea
+                text: "Ahoy, Captain! Your ship was wrecked near Tortuga. To rebuild your crew and find the treasure, you must master the ancient pirate art of... **Percentage Calculation!**",
+                options: [
+                    { text: "Seek the first clue at the wreckage.", nextSceneId: 'scene1' },
+                ]
+            },
+            
+            // --- SCENE 1: % of a Number (Basic) ---
+            'scene1': {
+                background: 'linear-gradient(to bottom, #8e44ad, #9b59b6)', // Wreckage Purple
+                text: "A soggy manifest washes ashore. It says **$n1$** gold bars were loaded, but **$r1$%** were lost in the storm. How many gold bars were lost?",
+                type: 'percent', // Find the percentage amount
+                math: () => ({ n1: 150, r1: 40, r2: 0, answer: calculatePercent(150, 40, 0, 'percent') }),
+                options: [{ text: "Report the number of lost bars.", nextSceneId: 'scene2', failSceneId: 'fail1' }]
+            },
+            
+            // --- SCENE 2: % of a Number (Basic) ---
+            'scene2': {
+                background: 'linear-gradient(to bottom, #f39c12, #e67e22)', // Sunset Orange
+                text: "You find the old captain's log. He claims he's sailed the seas for **$r1$%** of his **$n1$** years. How many years has he actually sailed?",
+                type: 'percent',
+                math: () => ({ n1: 65, r1: 80, r2: 0, answer: calculatePercent(65, 80, 0, 'percent') }),
+                options: [{ text: "Calculate the years to decipher the next map location.", nextSceneId: 'scene3', failSceneId: 'fail2' }]
+            },
+
+            // --- SCENE 3: Discount Amount ---
+            'scene3': {
+                background: 'linear-gradient(to bottom, #1abc9c, #16a085)', // Market Green
+                text: "A smuggler offers gunpowder for **$n1$** Doubloons, but gives you a **$r1$%** loyalty **discount**. How many Doubloons is the discount amount?",
+                type: 'discount', 
+                math: () => ({ n1: 80, r1: 15, r2: 0, answer: calculatePercent(80, 15, 0, 'discount') }),
+                options: [{ text: "Demand the correct discount.", nextSceneId: 'scene4', failSceneId: 'fail3' }]
+            },
+            
+            // --- SCENE 4: Final Sales Price (after Discount) ---
+            'scene4': {
+                background: 'linear-gradient(to bottom, #c0392b, #e74c3c)', // Red Port
+                text: "Your boots are soaked! A merchant sells sturdy sea boots for **$n1$** Doubloons, offering a swift **$r1$%** discount to make the sale fast. What is the **final sales price**?",
+                type: 'price', 
+                math: () => ({ n1: 45, r1: 20, r2: 0, answer: calculatePercent(45, 20, 0, 'price') }),
+                options: [{ text: "Pay the final sales price.", nextSceneId: 'scene5', failSceneId: 'fail4' }]
+            },
+            
+            // --- SCENE 5: Discount Amount ---
+            'scene5': {
+                background: 'linear-gradient(to bottom, #34495e, #2c3e50)', // Deep Hold Blue
+                text: "You find an ancient compass worth **$n1$** Doubloons! The seller agrees to a **$r1$%** discount if you take it immediately. How many Doubloons do you **save** (discount amount)?",
+                type: 'discount',
+                math: () => ({ n1: 120, r1: 30, r2: 0, answer: calculatePercent(120, 30, 0, 'discount') }),
+                options: [{ text: "Accept the deal and calculate the savings.", nextSceneId: 'scene6', failSceneId: 'fail5' }]
+            },
+            
+            // --- SCENE 6: Tax Amount ---
+            'scene6': {
+                background: 'linear-gradient(to bottom, #95a5a6, #7f8c8d)', // Grey Customs
+                text: "Docking at Port Royal, the harbor master presents a fee of **$n1$** Doubloons, plus a **$r1$%** government **tax**. What is the tax amount you must pay?",
+                type: 'tax', 
+                math: () => ({ n1: 65, r1: 8, r2: 0, answer: calculatePercent(65, 8, 0, 'tax') }),
+                options: [{ text: "Calculate the exact tax and hand it over.", nextSceneId: 'scene7', failSceneId: 'fail6' }]
+            },
+            
+            // --- SCENE 7: Tip Amount ---
+            'scene7': {
+                background: 'linear-gradient(to bottom, #d35400, #e67e22)', // Tavern Brown
+                text: "The new crew demands better pay. Their basic wage is **$n1$** Doubloons. You decide to give a **$r1$%** **tip** for their excellent work. How many Doubloons is the tip?",
+                type: 'tip', 
+                math: () => ({ n1: 200, r1: 18, r2: 0, answer: calculatePercent(200, 18, 0, 'tip') }),
+                options: [{ text: "Toss the crew the correct tip.", nextSceneId: 'scene8', failSceneId: 'fail7' }]
+            },
+            
+            // --- SCENE 8: Discount Amount ---
+            'scene8': {
+                background: 'linear-gradient(to bottom, #2ecc71, #27ae60)', // Lush Island Green
+                text: "A secret weapon dealer sells you two powerful cannons for **$n1$** Doubloons. Since you helped him escape the Navy, he offers a massive **$r1$%** discount! What is the discount amount?",
+                type: 'discount',
+                math: () => ({ n1: 350, r1: 40, r2: 0, answer: calculatePercent(350, 40, 0, 'discount') }),
+                options: [{ text: "Confirm the discount savings.", nextSceneId: 'scene9', failSceneId: 'fail8' }]
+            },
+            
+            // --- SCENE 9: Final Sales Price (after Discount) ---
+            'scene9': {
+                background: 'linear-gradient(to bottom, #f1c40f, #f39c12)', // Gold Market
+                text: "You spot a masterfully crafted spyglass originally priced at **$n1$** Doubloons. The black market dealer applies a small **$r1$%** discount. What is the **final sales price**?",
+                type: 'price',
+                math: () => ({ n1: 99, r1: 10, r2: 0, answer: calculatePercent(99, 10, 0, 'price') }),
+                options: [{ text: "Pay the negotiated price for the spyglass.", nextSceneId: 'scene10', failSceneId: 'fail9' }]
+            },
+            
+            // --- SCENE 10: Commission Amount ---
+            'scene10': {
+                background: 'linear-gradient(to bottom, #2c3e50, #1f2937)', // Dark Prison
+                text: "You captured a rival pirate! The bounty is **$n1$** Doubloons. However, the corrupt Admiral takes a **$r1$%** **commission** for 'processing fees.' How much is the commission?",
+                type: 'commission', 
+                math: () => ({ n1: 5000, r1: 12, r2: 0, answer: calculatePercent(5000, 12, 0, 'commission') }),
+                options: [{ text: "Calculate the commission before the Admiral steals more.", nextSceneId: 'scene11', failSceneId: 'fail10' }]
+            },
+            
+            // --- SCENE 11: Tax Amount ---
+            'scene11': {
+                background: 'linear-gradient(to bottom, #3498db, #2ecc71)', // Island Shore
+                text: "To land on Treasure Island, you must pay a customs fee of **$n1$** Doubloons, plus a **$r1$%** local **tax**. How much is the local tax amount?",
+                type: 'tax',
+                math: () => ({ n1: 150, r1: 5, r2: 0, answer: calculatePercent(150, 5, 0, 'tax') }),
+                options: [{ text: "Pay the correct tax amount to land.", nextSceneId: 'scene12', failSceneId: 'fail11' }]
+            },
+            
+            // --- SCENE 12: Tip Amount ---
+            'scene12': {
+                background: 'linear-gradient(to bottom, #9b59b6, #8e44ad)', // Deep Purple Night
+                text: "Your First Mate, Long John Math, needs a bonus. His standard payment is **$n1$** Doubloons. You award him a **$r1$%** performance **tip**. How much is the tip?",
+                type: 'tip',
+                math: () => ({ n1: 400, r1: 15, r2: 0, answer: calculatePercent(400, 15, 0, 'tip') }),
+                options: [{ text: "Pay Long John Math the correct tip.", nextSceneId: 'scene13', failSceneId: 'fail12' }]
+            },
+            
+            // --- SCENE 13: Commission Amount ---
+            'scene13': {
+                background: 'linear-gradient(to bottom, #7f8c8d, #95a5a6)', // Broker's Den
+                text: "You manage to sell some stolen spices for **$n1$** Doubloons. The broker insists on taking a **$r1$%** **commission** for the sale. How much does the broker take?",
+                type: 'commission',
+                math: () => ({ n1: 800, r1: 25, r2: 0, answer: calculatePercent(800, 25, 0, 'commission') }),
+                options: [{ text: "Pay the broker's commission.", nextSceneId: 'scene14', failSceneId: 'fail13' }]
+            },
+            
+            // --- SCENE 14: Combined Discount and Tax (Final Sales Price) ---
+            'scene14': {
+                background: 'linear-gradient(to bottom, #e74c3c, #c0392b)', // Danger Map
+                text: "The final map to the treasure costs **$n1$** Doubloons. The seller gives you a **$r1$%** discount, but then charges a **$r2$%** mystical energy **tax**. What is the **final price**?",
+                type: 'final_disc_tax', 
+                math: () => ({ n1: 100, r1: 20, r2: 5, answer: calculatePercent(100, 20, 5, 'final_disc_tax') }),
+                options: [{ text: "Calculate the true, final price and buy the map.", nextSceneId: 'scene15', failSceneId: 'fail14' }]
+            },
+            
+            // --- SCENE 15 (FINAL): Combined Discount and Tip (Remaining Amount) ---
+            'scene15': {
+                background: 'linear-gradient(to bottom, #f1c40f, #d35400)', // Treasure Glow
+                text: "You found the legendary chest! It holds **$n1$** Doubloons! You immediately set aside a **$r1$%** cut for the crew and give a **$r2$%** tip to the local islanders for helping. How many Doubloons do **you keep**?",
+                type: 'final_disc_tip', 
+                math: () => ({ n1: 500, r1: 30, r2: 10, answer: calculatePercent(500, 30, 10, 'final_disc_tip') }),
+                options: [{ text: "Claim your rightful share of the plunder!", nextSceneId: 'win', failSceneId: 'fail15' }]
+            },
+            
+            // --- FAILURE SCENES (Re-Attempts) ---
+            'fail1': { background: 'linear-gradient(to bottom, #5e5c6a, #4b5563)', text: "Arrr! That's wrong, matey. You lost Health in your confusion. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene1' }] },
+            'fail2': { background: 'linear-gradient(to bottom, #f39c12, #e67e22)', text: "Scurvy dog! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene2' }] },
+            'fail3': { background: 'linear-gradient(to bottom, #1abc9c, #16a085)', text: "Shiver me timbers! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene3' }] },
+            'fail4': { background: 'linear-gradient(to bottom, #c0392b, #e74c3c)', text: "Blast! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene4' }] },
+            'fail5': { background: 'linear-gradient(to bottom, #34495e, #2c3e50)', text: "The sea mocks you! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene5' }] },
+            'fail6': { background: 'linear-gradient(to bottom, #95a5a6, #7f8c8d)', text: "By the kraken! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene6' }] },
+            'fail7': { background: 'linear-gradient(to bottom, #d35400, #e67e22)', text: "Walk the plank! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene7' }] },
+            'fail8': { background: 'linear-gradient(to bottom, #2ecc71, #27ae60)', text: "A squall hit! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene8' }] },
+            'fail9': { background: 'linear-gradient(to bottom, #f1c40f, #f39c12)', text: "The tides pull against you! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene9' }] },
+            'fail10': { background: 'linear-gradient(to bottom, #2c3e50, #1f2937)', text: "You've been double-crossed! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene10' }] },
+            'fail11': { background: 'linear-gradient(to bottom, #3498db, #2ecc71)', text: "Bad winds! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene11' }] },
+            'fail12': { background: 'linear-gradient(to bottom, #9b59b6, #8e44ad)', text: "The parrot squawked! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene12' }] },
+            'fail13': { background: 'linear-gradient(to bottom, #7f8c8d, #95a5a6)', text: "Don't fall overboard! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene13' }] },
+            'fail14': { background: 'linear-gradient(to bottom, #e74c3c, #c0392b)', text: "You've hit the reefs! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene14' }] },
+            'fail15': { background: 'linear-gradient(to bottom, #f1c40f, #d35400)', text: "The lock is jammed! That's wrong. **-1 Health.** You must try the problem again to proceed.", options: [{ text: "Re-attempt the challenge.", nextSceneId: 'scene15' }] },
+
+            // --- END SCENES ---
+            'win': {
+                background: 'linear-gradient(to bottom, #ffd700, #ffae00)', // Solid Gold
+                text: "CAPTAIN PERCENT WOULD BE PROUD! You've successfully navigated the treacherous waters of percentage problems! Your bounty is secured, and your total plunder is **<span class='stat-doubloon'>$SCORERESULT$</span> Doubloons!**",
+                options: []
+            },
+            'game_over': {
+                background: 'linear-gradient(to bottom, #000000, #c0392b)', // Black and Red
+                text: "The seas have defeated you. Your Health has run out, and the Navy has arrived! **GAME OVER.** You only plundered **<span class='stat-doubloon'>$SCORERESULT$</span> Doubloons.**",
+                options: []
+            }
+        };
+
+        // --- GAME LOGIC ---
+
+        function updateStats() {
+            scoreElement.textContent = score;
+            energyElement.textContent = energy;
+            
+            // Add or remove pulsing animation based on energy
+            if (energy <= 1) {
+                energyElement.classList.add('low-health-pulse');
+            } else {
+                energyElement.classList.remove('low-health-pulse');
+            }
+
+            if (energy <= 0) {
+                // Ensure final result is shown before game over
+                adventureScenes['game_over'].text = adventureScenes['game_over'].text.replace('$SCORERESULT$', score);
+                loadScene('game_over');
+            }
+        }
+
+        function loadScene(sceneId) {
+            currentSceneId = sceneId;
+            const scene = adventureScenes[sceneId];
+            choicesContainer.innerHTML = '';
+            restartButton.classList.add('hidden');
+            statusMessage.textContent = '';
+            updateStats();
+
+            // Set Animated Background based on the scene's background property
+            sceneImageElement.style.background = scene.background;
+
+            // Handle END SCENES (Win/Lose)
+            if (sceneId === 'win' || sceneId === 'game_over') {
+                const finalScoreText = scene.text.replace('$SCORERESULT$', score);
+                sceneTextElement.innerHTML = `<span class="font-bold text-3xl">${finalScoreText}</span>`;
+                restartButton.classList.remove('hidden');
+                return;
+            }
+
+            // Handle Math/Choice SCENES
+            let textContent = scene.text;
+            let currentMathData = null;
+            let problemDescription = ''; 
+
+            if (scene.type) {
+                // Generate problem data and update text
+                currentMathData = scene.math(); 
+                scene.options[0].mathData = currentMathData;
+                
+                textContent = textContent.replace('$n1$', currentMathData.n1.toFixed(2));
+                textContent = textContent.replace('$r1$', currentMathData.r1);
+                
+                if (currentMathData.r2 > 0) {
+                    textContent = textContent.replace('$r2$', currentMathData.r2);
+                }
+
+                // Determine the question for the modal
+                switch (scene.type) {
+                    case 'percent': problemDescription = `Find the value of **${currentMathData.r1}%** of **${currentMathData.n1.toFixed(2)}**`; break;
+                    case 'discount': problemDescription = `Find the **discount amount** for **${currentMathData.n1.toFixed(2)}** at **${currentMathData.r1}%** off.`; break;
+                    case 'commission': problemDescription = `Find the **commission amount** for **${currentMathData.n1.toFixed(2)}** at a **${currentMathData.r1}%** rate.`; break;
+                    case 'tip': problemDescription = `Find the **tip amount** for **${currentMathData.n1.toFixed(2)}** at a **${currentMathData.r1}%** rate.`; break;
+                    case 'tax': problemDescription = `Find the **tax amount** for **${currentMathData.n1.toFixed(2)}** at a **${currentMathData.r1}%** rate.`; break;
+                    case 'price': problemDescription = `Find the **final sales price** for **${currentMathData.n1.toFixed(2)}** after a **${currentMathData.r1}%** discount.`; break;
+                    case 'final_disc_tax': problemDescription = `Find the **final sales price** for **${currentMathData.n1.toFixed(2)}** after a **${currentMathData.r1}%** discount and **${currentMathData.r2}%** tax.`; break;
+                    case 'final_disc_tip': problemDescription = `Find the **remaining amount** from **${currentMathData.n1.toFixed(2)}** after **${currentMathData.r1}%** cut AND **${currentMathData.r2}%** tip.`; break;
+                    case 'final_price_only': problemDescription = `Find the **total price** for **${currentMathData.n1.toFixed(2)}** with **${currentMathData.r1}%** tip/tax.`; break;
+                    default: problemDescription = 'Solve the problem!';
+                }
+            }
+            
+            sceneTextElement.innerHTML = textContent;
+
+            // Render Choices
+            scene.options.forEach((choice) => {
+                const button = document.createElement('button');
+                button.className = 'choice-button w-full text-white font-semibold py-3 px-6 rounded-xl text-lg shadow-lg flex items-center justify-center space-x-3 animate-fade-in';
+                
+                const icon = scene.type ? 'swords' : 'compass';
+                button.innerHTML = `<i data-lucide="${icon}" class="w-6 h-6"></i><span>${choice.text}</span>`;
+                
+                if (scene.type) {
+                    button.onclick = () => openMathModal(choice, problemDescription);
+                } else {
+                    button.onclick = () => loadScene(choice.nextSceneId);
+                }
+                
+                choicesContainer.appendChild(button);
+            });
+
+            lucide.createIcons();
+        }
+        
+        // --- MODAL HANDLING ---
+
+        function openMathModal(choice, problemDescription) {
+            currentChoiceData = choice;
+            modalProblemText.innerHTML = problemDescription;
+            modalUserAnswer.value = '';
+            modalBackdrop.classList.remove('hidden');
+            modalBackdrop.classList.add('flex');
+            modalUserAnswer.focus();
+        }
+
+        function handleModalSubmission() {
+            const userAnswer = parseFloat(parseFloat(modalUserAnswer.value.trim()).toFixed(2));
+            const correctAnswer = currentChoiceData.mathData.answer;
+
+            if (isNaN(userAnswer)) {
+                statusMessage.textContent = 'Enter a proper number, landlubber.';
+                statusMessage.className = 'mt-3 text-sm font-medium text-red-500 font-bold';
+                return;
+            }
+
+            const tolerance = 0.01;
+            const correct = Math.abs(userAnswer - correctAnswer) < tolerance;
+            closeMathModal();
+
+            if (correct) {
+                statusMessage.textContent = `✅ Aye! That's ${correctAnswer.toFixed(2)} Doubloons! Plunder +1.`;
+                statusMessage.className = 'mt-3 text-sm font-medium text-yellow-500 font-bold';
+                score += 1; // 1 Doubloon per correct answer
+                loadScene(currentChoiceData.nextSceneId);
+            } else {
+                energy -= 1;
+                updateStats();
+                statusMessage.textContent = `❌ WRONG! The answer was ${correctAnswer.toFixed(2)}. -1 Health.`;
+                statusMessage.className = 'mt-3 text-sm font-medium text-red-500 font-bold';
+                
+                loadScene(currentChoiceData.failSceneId);
+            }
+        }
+
+        function closeMathModal() {
+            modalBackdrop.classList.remove('flex');
+            modalBackdrop.classList.add('hidden');
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = function() {
+            // Randomize starting values for the problems that don't need fixed currency values
+            // (Kept for replayability)
+            adventureScenes.scene1.math = () => { 
+                const n1 = 150 + Math.floor(Math.random() * 50);
+                const r1 = 40 + Math.floor(Math.random() * 10);
+                return { n1, r1, r2: 0, answer: calculatePercent(n1, r1, 0, 'percent') };
+            };
+            adventureScenes.scene2.math = () => { 
+                const n1 = 60 + Math.floor(Math.random() * 10);
+                const r1 = 75 + Math.floor(Math.random() * 10);
+                return { n1, r1, r2: 0, answer: calculatePercent(n1, r1, 0, 'percent') };
+            };
+            
+            loadScene('start');
+        };
+    </script>
+</body>
+</html>
